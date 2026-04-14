@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<title>Alaya Chatbot — Prototipo Completo</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#0F1117;font-family:'Inter',sans-serif;padding:40px 28px 80px;min-width:1800px;}
+
+.doc-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:32px;padding-bottom:20px;border-bottom:1px solid rgba(255,255,255,0.08);}
+.doc-title{font-size:20px;font-weight:700;color:#fff;letter-spacing:-0.5px;}
+.doc-sub{font-size:11px;color:rgba(255,255,255,0.35);margin-top:3px;font-family:monospace;}
+.doc-meta{text-align:right;font-size:10px;color:rgba(255,255,255,0.3);line-height:1.9;font-family:monospace;}
+
+.section{margin-bottom:52px;}
+.section-header{display:flex;align-items:center;gap:12px;margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.06);}
+.section-badge{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;padding:4px 10px;border-radius:4px;font-family:monospace;}
+.section-title{font-size:14px;font-weight:600;color:#fff;}
+.section-desc{font-size:11px;color:rgba(255,255,255,0.35);margin-left:auto;font-family:monospace;}
+
+.frames-row{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap;}
+.frame-col{display:flex;flex-direction:column;align-items:center;gap:8px;flex-shrink:0;}
+.frame-tag{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;padding:2px 8px;border-radius:3px;font-family:monospace;}
+.frame-name{font-size:9px;color:rgba(255,255,255,0.25);font-family:monospace;}
+
+/* PHONE */
+.phone{width:240px;background:#1C1C1E;border-radius:36px;border:2px solid #3A3A3C;overflow:hidden;flex-shrink:0;}
+.notch-bar{background:#1C1C1E;height:28px;display:flex;align-items:center;justify-content:center;}
+.notch{background:#000;width:88px;height:20px;border-radius:0 0 14px 14px;}
+.screen{background:#ECE5DD;display:flex;flex-direction:column;}
+.home-ind{background:#1C1C1E;height:18px;display:flex;align-items:center;justify-content:center;}
+.home-bar{width:56px;height:4px;background:#444;border-radius:2px;}
+
+/* STATUS BAR */
+.sbar{display:flex;justify-content:space-between;align-items:center;padding:4px 12px 3px;font-size:9px;font-weight:600;color:rgba(255,255,255,0.85);}
+
+/* WA HEADER */
+.wah{padding:8px 10px 9px;display:flex;align-items:center;gap:8px;}
+.wah-back{color:#fff;font-size:16px;font-weight:300;line-height:1;min-width:10px;}
+.wah-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.wah-av svg{width:16px;height:16px;}
+.wah-info{flex:1;}
+.wah-name{font-size:12px;font-weight:600;color:#fff;}
+.wah-st{font-size:9px;color:rgba(255,255,255,0.65);margin-top:1px;}
+.wah-icons{display:flex;gap:10px;}
+.wah-icons svg{width:15px;height:15px;}
+
+/* CHAT */
+.chat{flex:1;background:#ECE5DD;padding:8px 8px 4px;display:flex;flex-direction:column;gap:4px;min-height:360px;}
+.dbadge{text-align:center;margin:0 0 3px;}
+.dbadge span{background:rgba(255,255,255,0.72);border-radius:7px;padding:2px 9px;font-size:8px;color:#555;}
+
+/* BUBBLES */
+.bm{max-width:182px;background:#fff;border-radius:0 7px 7px 7px;padding:6px 8px 3px;align-self:flex-start;box-shadow:0 1px 1px rgba(0,0,0,0.07);}
+.um{max-width:182px;background:#DCF8C6;border-radius:7px 0 7px 7px;padding:6px 8px 3px;align-self:flex-end;box-shadow:0 1px 1px rgba(0,0,0,0.07);}
+.mt{font-size:10px;color:#111;line-height:1.4;}
+.mt.bold{font-weight:600;}
+.mt.green{color:#1B5E20;}
+.mt.red{color:#B71C1C;}
+.mt.blue{color:#0D47A1;}
+.mt.muted{color:#666;font-size:9px;}
+.mtime{font-size:7px;color:#999;text-align:right;margin-top:2px;display:flex;justify-content:flex-end;align-items:center;gap:2px;}
+.tick{color:#53BDEB;}
+
+/* BUTTON LIST */
+.bl{background:#fff;border-radius:0 7px 7px 7px;align-self:flex-start;max-width:190px;overflow:hidden;box-shadow:0 1px 1px rgba(0,0,0,0.07);}
+.blh{padding:6px 8px 3px;font-size:10px;color:#111;line-height:1.4;}
+.blsub{padding:1px 8px 4px;font-size:8px;color:#888;}
+.bi{border-top:0.5px solid #EFEFEF;padding:6px 9px;font-size:10px;color:#0070BA;font-weight:500;display:flex;align-items:center;gap:5px;}
+.bi svg{width:11px;height:11px;flex-shrink:0;}
+.bi.red{color:#C62828;}
+.bi.green{color:#2E7D32;}
+.bi.gray{color:#555;}
+
+/* INPUT BAR */
+.ibar{background:#F0F2F5;padding:6px 8px;display:flex;align-items:center;gap:6px;border-top:0.5px solid #D9D9D9;}
+.ifield{flex:1;background:#fff;border-radius:20px;padding:5px 10px;font-size:10px;color:#aaa;border:none;}
+.imic{width:30px;height:30px;background:#075E54;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.imic svg{width:12px;height:12px;}
+.iatt{width:22px;height:22px;display:flex;align-items:center;justify-content:center;}
+.iatt svg{width:14px;height:14px;}
+.isend{width:30px;height:30px;background:#075E54;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.isend svg{width:12px;height:12px;}
+
+/* SPECIAL ELEMENTS */
+.utag{background:#FFEBEE;border-left:3px solid #C62828;border-radius:0 5px 5px 0;padding:4px 7px;align-self:flex-start;max-width:182px;}
+.utag span{font-size:8px;font-weight:700;color:#B71C1C;text-transform:uppercase;letter-spacing:0.5px;}
+.wtag{background:#FFF8E1;border-left:3px solid #F57F17;border-radius:0 5px 5px 0;padding:4px 7px;align-self:flex-start;max-width:182px;}
+.wtag span{font-size:8px;font-weight:600;color:#E65100;}
+.stag{background:#E8F5E9;border-left:3px solid #2E7D32;border-radius:0 5px 5px 0;padding:4px 7px;align-self:flex-start;max-width:182px;}
+.stag span{font-size:8px;font-weight:600;color:#1B5E20;}
+
+.locbtn{background:#E8F5E9;border-radius:5px;padding:5px 7px;margin-top:3px;display:flex;align-items:center;gap:4px;}
+.locbtn svg{width:11px;height:11px;flex-shrink:0;}
+.locbtn span{font-size:9px;color:#1B5E20;font-weight:500;}
+
+.hcard{background:#F1FBF1;border:0.5px solid #A5D6A7;border-radius:5px;padding:4px 7px;margin-top:3px;}
+.hname{font-size:9px;font-weight:600;color:#1B5E20;}
+.haddr{font-size:8px;color:#555;margin-top:1px;}
+.hrow{display:flex;justify-content:space-between;align-items:center;}
+.hdist{font-size:8px;font-weight:600;color:#2E7D32;}
+
+.drow{display:flex;align-items:center;gap:5px;padding:2px 0;}
+.drow:not(:last-child){border-bottom:0.5px solid #F5F5F5;}
+.dok{width:13px;height:13px;border-radius:50%;background:#E8F5E9;border:1.5px solid #2E7D32;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.dok svg{width:7px;height:7px;}
+.dmiss{width:13px;height:13px;border-radius:50%;background:#FAFAFA;border:1.5px solid #BDBDBD;flex-shrink:0;}
+.derr{width:13px;height:13px;border-radius:50%;background:#FFEBEE;border:1.5px solid #E53935;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.derr svg{width:7px;height:7px;}
+.dtxt{font-size:9px;color:#333;}
+.dtxt.miss{color:#BDBDBD;}
+.dtxt.err{color:#B71C1C;}
+
+.folio{background:#E3F2FD;border-radius:5px;padding:5px 7px;margin-top:3px;}
+.folio-l{font-size:7px;color:#1565C0;text-transform:uppercase;letter-spacing:0.5px;}
+.folio-n{font-size:12px;font-weight:700;color:#0D47A1;margin-top:1px;}
+
+.badge{display:inline-flex;align-items:center;gap:3px;border-radius:9px;padding:2px 7px;font-size:7px;font-weight:600;margin-top:3px;}
+.bwait{background:#FFF8E1;color:#E65100;}
+.bok{background:#E8F5E9;color:#1B5E20;}
+.berr{background:#FFEBEE;color:#B71C1C;}
+.binfo{background:#E3F2FD;color:#1565C0;}
+
+.covbox{background:#F3E5F5;border-radius:5px;padding:5px 7px;margin-top:3px;border-left:3px solid #7B1FA2;}
+.covpct{font-size:16px;font-weight:700;color:#4A148C;}
+.covlbl{font-size:7px;color:#6A1B9A;}
+
+.mapph{background:#E8EAF6;border-radius:5px;height:55px;margin-top:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0.5px solid #9FA8DA;}
+.mapph svg{width:16px;height:16px;}
+.mapph span{font-size:8px;color:#3949AB;}
+
+.typing{display:flex;gap:3px;align-items:center;padding:7px 10px;}
+.tdot{width:6px;height:6px;background:#bbb;border-radius:50%;animation:bounce 1.2s infinite;}
+.tdot:nth-child(2){animation-delay:.2s;}
+.tdot:nth-child(3){animation-delay:.4s;}
+@keyframes bounce{0%,60%,100%{transform:translateY(0);}30%{transform:translateY(-4px);}}
+
+.divider{height:1px;background:rgba(0,0,0,0.06);margin:4px 0;}
+
+.human-box{background:#F3E5F5;border-radius:0 7px 7px 7px;padding:6px 8px;align-self:flex-start;max-width:182px;border-left:3px solid #7B1FA2;}
+
+.upload-box{background:#E3F2FD;border-radius:5px;padding:5px 7px;margin-top:3px;display:flex;align-items:center;gap:5px;}
+.upload-box svg{width:14px;height:14px;flex-shrink:0;}
+.upload-txt{font-size:9px;color:#1565C0;}
+
+.prog-bar-wrap{background:#E0E0E0;border-radius:4px;height:4px;margin-top:4px;overflow:hidden;}
+.prog-bar{height:100%;border-radius:4px;background:#075E54;}
+
+/* FLOW LABELS */
+.flow-label{font-size:8px;color:rgba(255,255,255,0.2);font-family:monospace;text-align:center;margin-top:2px;}
+.arrow-right{color:rgba(255,255,255,0.15);font-size:18px;align-self:center;flex-shrink:0;margin-top:40px;}
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <div>
+    <div class="doc-title">Alaya Chatbot — Prototipo Funcional Completo</div>
+    <div class="doc-sub">TTE: Mercadotecnia Móvil · ITESO · Daniela M. · Dana F. · Regina G. · Valeria L.</div>
+  </div>
+  <div class="doc-meta">
+    Empresa: Alaya Finanzas y Seguros · Cliente: Empleados Tracsa<br>
+    Canal: WhatsApp Business API · Pantallas totales: 22<br>
+    Módulos: M0 Bienvenida · M1 Reembolsos · M2 Urgencias<br>
+    M3 Cobertura · M4 Directorio · M5 Cirugía
+  </div>
+</div>
+
+<!-- SVG ICONS REUTILIZABLES -->
+<svg style="display:none">
+  <symbol id="ic-back" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="ic-more" viewBox="0 0 16 16" fill="none"><circle cx="4" cy="8" r="1.3" fill="#fff"/><circle cx="8" cy="8" r="1.3" fill="#fff"/><circle cx="12" cy="8" r="1.3" fill="#fff"/></symbol>
+  <symbol id="ic-call" viewBox="0 0 16 16" fill="none"><path d="M3 3h3l1.5 3.5-2 1.5A10 10 0 0010 11l1.5-2L15 10.5V13.5a1 1 0 01-1 1C6 14.5 2 8 2 4a1 1 0 011-1z" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></symbol>
+  <symbol id="ic-search" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4" stroke="#fff" stroke-width="1.2"/><path d="M10.5 10.5L14 14" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></symbol>
+  <symbol id="ic-send" viewBox="0 0 14 14" fill="none"><path d="M12 7H2M12 7L7.5 3M12 7L7.5 11" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="ic-mic" viewBox="0 0 14 14" fill="none"><rect x="4.5" y="1" width="5" height="7" rx="2.5" stroke="#fff" stroke-width="1.3"/><path d="M2.5 7a4.5 4.5 0 009 0M7 11.5V13" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/></symbol>
+  <symbol id="ic-attach" viewBox="0 0 16 16" fill="none"><path d="M13 8L7.5 13.5A4 4 0 012 8L8 2a2.5 2.5 0 014 3L6.5 10.5a1 1 0 01-1.5-1.5L10 4" stroke="#888" stroke-width="1.2" stroke-linecap="round"/></symbol>
+  <symbol id="ic-check" viewBox="0 0 8 8" fill="none"><path d="M1 4L3 6.5L7 2" stroke="#2E7D32" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="ic-x" viewBox="0 0 8 8" fill="none"><path d="M2 2l4 4M6 2l-4 4" stroke="#C62828" stroke-width="1.2" stroke-linecap="round"/></symbol>
+  <symbol id="ic-pin" viewBox="0 0 12 12" fill="none"><path d="M6 1a3.5 3.5 0 013.5 3.5C9.5 7.5 6 11 6 11S2.5 7.5 2.5 4.5A3.5 3.5 0 016 1z" stroke="#1B5E20" stroke-width="1.1"/><circle cx="6" cy="4.5" r="1.2" stroke="#1B5E20" stroke-width="1.1"/></symbol>
+  <symbol id="ic-doc" viewBox="0 0 14 14" fill="none"><rect x="2" y="1" width="10" height="12" rx="2" stroke="#1565C0" stroke-width="1.2"/><path d="M4.5 5h5M4.5 7.5h5M4.5 10h3" stroke="#1565C0" stroke-width="1.1" stroke-linecap="round"/></symbol>
+  <symbol id="ic-user" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="7" r="3.5" stroke="#fff" stroke-width="1.4"/><path d="M2 17c0-3.866 3.134-7 7-7s7 3.134 7 7" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></symbol>
+  <symbol id="ic-star" viewBox="0 0 18 18" fill="none"><path d="M9 2l1.8 5h5.2l-4.2 3 1.6 5L9 12.5 4.6 15l1.6-5L2 7h5.2L9 2z" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></symbol>
+  <symbol id="ic-clock" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6" stroke="#fff" stroke-width="1.4"/><path d="M9 6v3.5l2.5 1.5" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="ic-shield" viewBox="0 0 18 18" fill="none"><path d="M9 2l6 2.5v5C15 13 12 16 9 17c-3-1-6-4-6-7.5V4.5L9 2z" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+  <symbol id="ic-map" viewBox="0 0 18 18" fill="none"><path d="M9 2a5 5 0 015 5c0 4-5 9-5 9S4 11 4 7a5 5 0 015-5z" stroke="#fff" stroke-width="1.4"/><circle cx="9" cy="7" r="2" stroke="#fff" stroke-width="1.3"/></symbol>
+  <symbol id="ic-hosp" viewBox="0 0 18 18" fill="none"><rect x="3" y="3" width="12" height="12" rx="2" stroke="#fff" stroke-width="1.4"/><path d="M9 6v6M6 9h6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></symbol>
+  <symbol id="ic-info" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="#fff" stroke-width="1.2"/><path d="M8 7v4M8 5.5v.5" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/></symbol>
+  <symbol id="ic-emoji" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="#888" stroke-width="1.2"/><path d="M5.5 9.5s.5 1.5 2.5 1.5 2.5-1.5 2.5-1.5" stroke="#888" stroke-width="1.2" stroke-linecap="round"/><circle cx="5.5" cy="6.5" r="1" fill="#888"/><circle cx="10.5" cy="6.5" r="1" fill="#888"/></symbol>
+</svg>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- M0: BIENVENIDA Y MENÚ -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-badge" style="background:rgba(7,94,84,0.3);color:#4DB6AC;">M0</div>
+    <div class="section-title">Bienvenida y menú principal</div>
+    <div class="section-desc">2 pantallas — entrada al chatbot</div>
+  </div>
+  <div class="frames-row">
+
+    <!-- M0-A: PRIMER CONTACTO -->
+    <div class="frame-col">
+      <div class="frame-tag" style="background:rgba(7,94,84,0.2);color:#80CBC4;">M0-A · Primer contacto</div>
+      <div class="phone">
+        <div class="notch-bar"><div class="notch"></div></div>
+        <div class="screen">
+          <div class="sbar" style="background:#075E54;"><span>9:41</span><span>●●● 100%</span></div>
+          <div class="wah" style="background:#075E54;">
+            <div class="wah-back">‹</div>
+            <div class="wah-av" style="background:#128C7E;"><svg><use href="#ic-user"/></svg></div>
+            <div class="wah-info"><div class="wah-name">Alaya Asistente</div><div class="wah-st">● En línea</div></div>
+            <div class="wah-icons"><svg><use href="#ic-call"/></svg><svg><use href="#ic-more"/></svg></div>
+          </div>
+          <div class="chat">
+            <div class="dbadge"><span>Hoy · 9:41 AM</span></div>
+            <div class="bm">
+              <div class="mt">¡Hola! Soy el asistente de <span class="bold">Alaya Finanzas y Seguros</span>. Estoy aquí para ayudarte con tu seguro Tracsa, las 24 horas.</div>
+              <div class="mtime">9:41 AM</div>
+            </div>
+            <div class="bm">
+              <div class="mt">¿En qué te puedo ayudar hoy?</div>
+              <div class="mtime">9:41 AM</div>
+            </div>
+            <div class="bl">
+              <div class="blsub">Selecciona una opción:</div>
+              <div class="bi"><svg width="11" height="11"><use href="#ic-doc"/></svg>Reembolso médico</div>
+              <div class="bi red"><svg width="11" height="11"><use href="#ic-star"/></svg>Urgencia / siniestro</div>
+              <div class="bi"><svg width="11" height="11"><use href="#ic-shield"/></svg>Dudas de cobertura</div>
+              <div class="bi"><svg width="11" height="11"><use href="#ic-map"/></svg>Directorio hospitales</div>
+              <div class="bi"><svg width="11" height="11"><use href="#ic-clock"/></svg>Programar cirugía</div>
+            </div>
+          </div>
+          <div class="ibar">
+            <div class="iatt"><svg><use href="#ic-emoji"/></svg></div>
+            <div class="ifield">Mensaje</div>
+            <div class="iatt"><svg><use href="#ic-attach"/></svg></div>
+            <div class="imic"><svg><use href="#ic-mic"/></svg></div>
+          </div>
+        </div>
+        <div class="home-ind"><div class="home-bar"></div></div>
+      </div>
+      <div class="frame-name">m0a_menu_principal.fig</div>
+    </div>
+
+    <div class="arrow-right">→</div>
+
+    <!-- M0-B: REGRESO AL MENÚ -->
+    <div class="frame-col">
+      <div class="frame-tag" style="background:rgba(7,94,84,0.2);color:#80CBC4;">M0-B · Volver al menú</div>
+      <div class="phone">
+        <div class="notch-bar"><div class="notch"></div></div>
+        <div class="screen">
+          <div class="sbar" style="background:#075E54;"><span>9:41</span><span>●●● 100%</span></div>
+          <div class="wah" style="background:#075E54;">
+            <div class="wah-back">‹</div>
+            <div class="wah-av" style="background:#128C7E;"><svg><use href="#ic-user"/></svg></div>
+            <div class="wah-info"><div class="wah-name">Alaya Asistente</div><div class="wah-st">● En línea</div></div>
+            <div class="wah-icons"><svg><use href="#ic-call"/></svg><svg><use href="#ic-more"/></svg></div>
+          </div>
+          <div class="chat">
+            <div class="bm"><div class="mt">¿Tienes alguna otra duda o necesitas algo más?</div><div class="mtime">10:45 AM</div></div>
+            <div class="bl">
+              <div class="bi">Sí, tengo otra consulta</div>
+              <div class="bi green">No, gracias — estoy listo</div>
+            </div>
+            <div class="um"><div class="mt">Sí, tengo otra consulta</div><div class="mtime">10:46 AM <span class="tick">✓✓</span></div></div>
+            <div class="bm"><div class="mt">Claro, ¿en qué más te puedo ayudar?</div><div class="mtime">10:46 AM</div></div>
+            <div class="bl">
+              <div class="blsub">Selecciona una opción:</div>
+              <div class="bi"><svg width="11" height="11"><use href="#ic-doc"/></svg>Reembolso médico</div>
+              <div class="bi red"><svg width="11" height="11"><use href="#ic-star"/></svg>Urgencia / siniestro</div>
+              <div class="bi"><svg width="11" height="11"><use href="#ic-shield"/></svg>Dudas de cobertura</div>
+              <div class="bi"><svg width="11" height="11"><use href="#ic-map"/></svg>Directorio hospitales</div>
+              <div class="bi"><svg width="11" height="11"><use href="#ic-clock"/></svg>Programar cirugía</div>
+            </div>
+          </div>
+          <div class="ibar">
+            <div class="iatt"><svg><use href="#ic-emoji"/></svg></div>
+            <div class="ifield">Mensaje</div>
+            <div class="iatt"><svg><use href="#ic-attach"/></svg></div>
+            <div class="imic"><svg><use href="#ic-mic"/></svg></div>
+          </div>
+        </div>
+        <div class="home-ind"><div class="home-bar"></div></div>
+      </div>
+      <div class="frame-name">m0b_volver_menu.fig</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- M2: URGENCIAS -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-badge" style="background:rgba(198,40,40,0.3);color:#EF9A9A;">M2</div>
+    <div class="section-title">Urgencias y siniestros</div>
+    <div class="section-desc">4 pantallas — flujo crítico con geolocalización</div>
+  </div>
+  <div class="frames-row">
+
+    <!-- M2-A: DETECCIÓN -->
+    <div class="frame-col">
+      <div class="frame-tag" style="background:rgba(198,40,40,0.2);color:#EF9A9A;">M2-A · Detección</div>
+      <div class="phone">
+        <div class="notch-bar"><div class="notch"></div></div>
+        <div class="screen">
+          <div class="sbar" style="background:#B71C1C;"><span>9:41</span><span>●●● 100%</span></div>
+          <div class="wah" style="background:#B71C1C;">
+            <div class="wah-back">‹</div>
+            <div class="wah-av" style="background:#C62828;"><svg><use href="#ic-star"/></svg></div>
+            <div class="wah-info"><div class="wah-name">Alaya — Urgencias</div><div class="wah-st" style="color:#FFCDD2;">⚡ Módulo activo</div></div>
+            <div class="wah-icons"><svg><use href="#ic-more"/></svg></div>
+          </div>
+          <div class="chat">
+            <div class="dbadge"><span>Hoy</span></div>
+            <div class="um"><div class="mt">Urgencia / siniestro</div><div class="mtime">9:43 AM <span class="tick">✓✓</span></div></div>
+            <div class="utag"><span>MÓDULO DE URGENCIAS</span></div>
+            <div class="bm">
+              <div class="mt">Estoy aquí para ayudarte. ¿Hay una emergencia médica <span class="bold">en este momento</span>?</div>
+              <div class="mtime">9:43 AM</div>
+            </div>
+            <div class="bl">
+              <div class="bi red">Sí — emergencia ahora mismo</div>
+              <div class="bi">No — quiero reportar un siniestro</div>
+              <div class="bi gray">Tengo dudas sobre mi cobertura</div>
+            </div>
+          </div>
+          <div class="ibar">
+            <div class="iatt"><svg><use href="#ic-emoji"/></svg></div>
+            <div class="ifield">Mensaje</div>
+            <div class="iatt"><svg><use href="#ic-attach"/></svg></div>
+            <div class="imic"><svg><use href="#ic-mic"/></svg></div>
+          </div>
+        </div>
+        <div class="home-ind"><div class="home-bar"></div></div>
+      </div>
+      <div class="frame-name">m2a_deteccion.fig</div>
+    </div>
+
+    <div class="arrow-right">→</div>
+
+    <!-- M2-B: GEOLOCALIZACIÓN -->
+    <div class="frame-col">
+      <div class="frame-tag" style="background:rgba(198,40,40,0.2);color:#EF9A9A;">M2-B · Geolocalización</div>
+      <div class="phone">
+        <div class="notch-bar"><div class="notch"></div></div>
+        <div class="screen">
+          <div class="sbar" style="background:#B71C1C;"><span>9:41</span><span>●●● 100%</span></div>
+          <div class="wah" style="background:#B71C1C;">
+            <div class="wah-back">‹</div>
+            <div class="wah-av" style="background:#C62828;"><svg><use href="#ic-star"/></svg></div>
+            <div class="wah-info"><div class="wah-name">Alaya — Urgencias</div><div class="wah-st" style="color:#FFCDD2;">⚡ Módulo activo</div></div>
+            <div class="wah-icons"><svg><use href="#ic-more"/></svg></div>
+          </div>
+          <div class="chat">
+            <div class="um"><div class="mt">Sí — emergencia ahora mismo</div><div class="mtime">9:44 AM <span class="tick">✓✓</span></div></div>
+            <div class="bm">
+              <div class="mt">Entendido. Para mostrarte los hospitales de red más cercanos, necesito tu ubicación:</div>
+              <div class="locbtn"><svg><use href="#ic-pin"/></svg><span>Compartir mi ubicación</span></div>
+              <div class="mtime">9:44 AM</div>
+            </div>
+            <div class="wtag"><span>Si no puedes compartirla, escribe tu colonia o calle</span></div>
+            <div class="bm" style="background:#E8F5E9;max-width:190px;">
+              <div class="mt bold green">Hospitales de red cercanos:</div>
+              <div class="hcard">
+                <div class="hrow"><span class="hname">Hospital San Javier</span><span class="hdist">1.2 km</span></div>
+                <div class="haddr">Av. Pablo Neruda 3000 · 33 3669 0200</div>
+              </div>
+              <div class="hcard">
+                <div class="hrow"><span class="hname">Puerta de Hierro Sur</span><span class="hdist">2.8 km</span></div>
+                <div class="haddr">Av. Empresarios 150 · 33 3848 0000</div>
+              </div>
+              <div class="hcard">
+                <div class="hrow"><span class="hname">Hospital del Carmen</span><span class="hdist">3.5 km</span></div>
+                <div class="haddr">Av. Juárez 520 · 33 3813 0000</div>
+              </div>
+              <div class="mtime">9:44 AM</div>
+            </div>
+            <div class="bl">
+              <div class="bi">Ver indicaciones (Maps)</div>
+              <div class="bi red">Llamar a asistencia médica</div>
+              <div class="bi gray">Reportar siniestro después</div>
+            </div>
+          </div>
+          <div class="ibar">
+            <div class="iatt"><svg><use href="#ic-emoji"/></svg></div>
+            <div class="ifield">Mensaje</div>
+            <div class="iatt"><svg><use href="#ic-attach"/></svg></div>
+            <div class="imic"><svg><use href="#ic-mic"/></svg></div>
+          </div>
+        </div>
+        <div class="home-ind"><div class="home-bar"></div></div>
+      </div>
+      <div class="frame-name">m2b_hospitales.fig</div>
+    </div>
+
+    <div class="arrow-right">→</div>
+
+    <!-- M2-C: REPORTE DE SINIESTRO -->
+    <div class="frame-col">
+      <div class="frame-tag" style="background:rgba(198,40,40,0.2);color:#EF9A9A;">M2-C · Reporte siniestro</div>
+      <div class="phone">
+        <div class="notch-bar"><div class="notch"></div></div>
+        <div class="screen">
+          <div class="sbar" style="background:#B71C1C;"><span>9:41</span><span>●●● 100%</span></div>
+          <div class="wah" style="background:#B71C1C;">
+            <div class="wah-back">‹</div>
+            <div class="wah-av" style="background:#C62828;"><svg><use href="#ic-star"/></svg></div>
+            <div class="wah-info"><div class="wah-name">Alaya — Urgencias</div><div class="wah-st" style="color:#FFCDD2;">⚡ Módulo activo</div></div>
+            <div class="wah-icons"><svg><use href="#ic-more"/></svg></div>
+          </div>
+          <div class="chat">
+            <div class="um"><div class="mt">No — quiero reportar un siniestro</div><div class="mtime">9:45 AM <span class="tick">✓✓</span></div></div>
+            <div class="bm"><div class="mt">¿Qué tipo de siniestro fue?</div><div class="mtime">9:45 AM</div></div>
+            <div class="bl">
+              <div class="bi">Accidente de auto</div>
+              <div class="bi">Daño a terceros</div>
+              <div class="bi">Robo de vehículo</div>
+              <div class="bi">Siniestro en el hogar</div>
+              <div class="bi gray">Otro</div>
+            </div>
+            <div class="um"><div class="mt">Accidente de auto</div><div class="mtime">9:46 AM <span class="tick">✓✓</span></div></div>
+            <div class="bm">
+              <div class="mt bold" style="margin-bottom:3px;">Para el reporte necesitarás:</div>
+              <div class="drow"><div class="dmiss"></div><span class="dtxt miss">Fotos del daño (3 mínimo)</span></div>
+              <div class="drow"><div class="dmiss"></div><span class="dtxt miss">Foto de la licencia</span></div>
+              <div class="drow"><div class="dmiss"></div><span class="dtxt miss">Foto del otro vehículo</span></div>
+              <div class="drow"><div class="dmiss"></div><span class="dtxt miss">Ubicación del accidente</span></div>
+              <div class="mtime">9:46 AM</div>
+            </div>
+            <div class="bl">
+              <div class="bi">Tengo todo — iniciar reporte</div>
+              <div class="bi red">Necesito ayuda ahora</div>
+            </div>
+          </div>
+          <div class="ibar">
+            <div class="iatt"><svg><use href="#ic-emoji"/></svg></div>
+            <div class="ifield">Mensaje</div>
+            <div class="iatt"><svg><use href="#ic-attach"/></svg></div>
+            <div class="imic"><svg><use href="#ic-mic"/></svg></div>
+          </div>
+        </div>
+        <div class="home-ind"><div class="home-bar"></div></div>
+      </div>
+      <div class="frame-name">m2c_reporte_siniestro.fig</div>
+    </div>
+
+    <div class="arrow-right">→</div>
+
+    <!-- M2-D: FOLIO SINIESTRO -->
+    <div class="frame-col">
+      <div class="frame-tag" style="background:rgba(198,40,40,0.2);color:#EF9A9A;">M2-D · Folio generado</div>
+      <div class="phone">
+        <div class="notch-bar"><div class="notch"></div></div>
+        <div class="screen">
+          <div class="sbar" style="background:#B71C1C;"><span>9:41</span><span>●●● 100%</span></div>
+          <div class="wah" style="background:#B71C1C;">
+            <div class="wah-back">‹</div>
+            <div class="wah-av" style="background:#C62828;"><svg><use href="#ic-star"/></svg></div>
+            <div class="wah-info"><div class="wah-name">Alaya — Urgencias</div><div class="wah-st" style="color:#FFCDD2;">⚡ Módulo activo</div></div>
+            <div class="wah-icons"><svg><use href="#ic-more"/></svg></div>
+          </div>
+          <div class="chat">
+            <div class="stag"><span>Documentos recibidos correctamente</span></div>
+            <div class="bm" style="background:#E8F5E9;max-width:190px;">
+              <div class="mt bold green">Reporte de siniestro creado</div>
+              <div class="folio">
+                <div class="folio-l">Folio de siniestro</div>
+                <div class="folio-n">#SIN-2024-0189</div>
+              </div>
+              <div class="mt muted" style="margin-top:4px;">Un ajustador te contactará en las próximas 24 horas hábiles.</div>
+              <div class="badge bok">En proceso</div>
+              <div class="mtime">9:52 AM</div>
+            </div>
+            <div class="bm"><div class="mt">¿Necesitas algo más o tienes alguna duda adicional?</div><div class="mtime">9:52 AM</div></div>
+            <div class="bl">
+              <div class="bi">Sí, tengo otra consulta</div>
+              <div class="bi green">No, gracias</div>
+            </div>
+          </div>
+          <div class="ibar">
+            <div class="iatt"><svg><use href="#ic-emoji"/></svg></div>
+            <div class="ifield">Mensaje</div>
+            <div class="iatt"><svg><use href="#ic-attach"/></svg></div>
+            <div class="imic"><svg><use href="#ic-mic"/></svg></div>
+          </div>
+        </div>
+        <div class="home-ind"><div class="home-bar"></div></div>
+      </div>
+      <div class="frame-name">m2d_folio_siniestro.fig</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- M1: REEMBOLSOS -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-badge" style="background:rgba(21,101,192,0.3);color:#90CAF9;">M1</div>
+    <div class="section-title">Reembolso médico</div>
+    <div class="section-desc">5 pantallas — happy path + errores + docs faltantes</div>
+  </div>
+  <div class="frames-row">
+
+    <!-- M1-A: INICIO REEMBOLSO -->
+    <div class="frame-col">
+      <div class="frame-tag" style="background:rgba(21,101,192,0.2);color:#90CAF9;">M1-A · Inicio</div>
+      <div class="phone">
+        <div class="notch-bar"><div class="notch"></div></div>
+        <div class="screen">
+          <div class="sbar" style="background:#1565C0;"><span>9:41</span><span>●●● 100%</span></div>
+          <div class="wah" style="background:#1565C0;">
+            <div class="wah-back">‹</div>
+            <div class="wah-av" style="background:#1976D2;"><svg><use href="#ic-hosp"/></svg></div>
+            <div class="wah-info"><div class="wah-name">Alaya — Reembolsos</div><div class="wah-st">Módulo activo</div></div>
+            <div class="wah-icons"><svg><use href="#ic-more"/></svg></div>
+          </div>
+          <div class="chat">
+            <div class="um"><div class="mt">Reembolso médico</div><div class="mtime">10:10 AM <span class="tick">✓✓</span></div></div>
+            <div class="bm">
+              <div class="mt">Para iniciar tu reembolso, necesitas tener estos documentos:</div>
+              <div style="margin-top:4px;">
+                <div class="drow"><div class="dmiss"></div><span class="dtxt miss">Factura o ticket de pago</span></div>
+                <div class="drow"><div class="dmiss"></div><span class="dtxt miss">Comprobante de pago</span></div>
+                <div class="drow"><div class="dmiss"></div><span class="dtxt miss">Receta médica</span></div>
+                <div class="drow"><div class="dmiss"></div><span class="dtxt miss">Diagnóstico / informe</span></div>
+              </div>
+              <div class="mtime">10:10 AM</div>
+            </div>
+            <div class="bm"><div class="mt">¿Tienes todos los documentos?</div><div class="mtime">10:10 AM</div></div>
+            <div class="bl">
+              <div class="bi green">Sí, los tengo todos</div>
+              <div class="bi">Me falta alguno</div>
+              <div class="bi gray">No sé si aplica para reembolso</div>
+            </div>
+          </div>
+          <div class="ibar">
+            <div class="iatt"><svg><use href="#ic-emoji"/></svg></div>
+            <div class="ifield">Mensaje</div>
+            <div class="iatt"><svg><use href="#ic-attach"/></svg></div>
+            <div class="imic"><svg><use href="#ic-mic"/></svg></div>
+          </div>
+        </div>
+        <div class="home-ind"><div class="home-bar"></div></div>
+      </div>
+      <div class="frame-name">m1a_inicio_reembolso.fig</div>
+    </div>
+
+    <div class="arrow-right">→</div>
+
+    <!-- M1-B: ENVÍO DE DOCS -->
+    <div class="frame-col">
+      <div class="frame-tag" style="background:rgba(21,101,192,0.2);color:#90CAF9;">M1-B · Envío docs</div>
+      <div class="phone">
+        <div class="notch-bar"><div class="notch"></div></div>
+        <div class="screen">
+          <div class="sbar" style="background:#1565C0;"><span>9:41</span><span>●●● 100%</span></div>
+          <div class="wah" style="background:#1565C0;">
+            <div class="wah-back">‹</div>
+            <div class="wah-av" style="background:#1976D2;"><svg><use href="#ic-hosp"/></svg></div>
+            <div class="wah-info"><div class="wah-name">Alaya — Reembolsos</div><div class="wah-st">Módulo activo</div></div>
+            <div class="wah-icons"><svg><use href="#ic-more"/></svg></div>
+          </div>
+          <div class="chat">
+            <div class="um"><div class="mt">Sí, los tengo todos</div><div class="mtime">10:11 AM <span class="tick">✓✓</span></div></div>
+            <div class="bm"><div class="mt">Perfecto. Envía cada archivo aquí como foto o PDF. Empecemos con la <span class="bold">factura</span>:</div><div class="mtime">10:11 AM</div></div>
+            <div class="upload-box">
+              <svg width="14" height="14"><use href="#ic-doc"/></svg>
+              <div>
+                <div class="upload-txt" style="font-weight:600;">factura_consulta.pdf</div>
+                <div class="upload-txt" style="font-size:8px;color:#888;">234 KB · Subiendo...</div>
+                <div class="prog-bar-wrap"><div class="prog-bar" style="width:65%;"></div></div>
+              </div>
+            </div>
+            <div class="bm" style="margin-top:2px;">
+              <div class="mt">Documento 1 de 4 recibido. Ahora envía el <span class="bold">comprobante de pago</span>:</div>
+              <div style="margin-top:4px;">
+                <div class="drow"><div class="dok"><svg><use href="#ic-check"/></svg></div><span class="dtxt">Factura</span></div>
+                <div class="drow"><div class="dmiss"></div><span class="dtxt miss">Comprobante de pago</span></div>
+                <div class="drow"><div class="dmiss"></div><span class="dtxt miss">Receta médica</span></div>
+                <div class="drow"><div class="dmiss"></div><span class="dtxt miss">Diagnóstico</span></div>
+              </div>
+              <div class="mtime">10:12 AM</div>
+            </div>
+          </div>
+          <div class="ibar">
+            <div class="iatt"><svg><use href="#ic-emoji"/></svg></div>
+            <div class="ifield">Adjuntar documento...</div>
+            <div class="iatt"><svg><use href="#ic-attach"/></svg></div>
+            <div class="isend"><svg><use href="#ic-send"/></svg></div>
+          </div>
+        </div>
+        <div class="home-ind"><div class="home-bar"></div></div>
+      </div>
+      <div class="frame-name">m1b_envio_documentos.fig</div>
+    </div>
+
+    <div class="arrow-right">→</div>
+
+    <!-- M1-C: DOCS COMPLETOS / FOLIO -->
+    <div class="frame-col">
+      <div class="frame-tag" style="background:rgba(21,101,192,0.2);color:#90CAF9;">M1-C · Folio generado</div>
+      <div class="phone">
+        <div class="notch-bar"><div class="notch"></div></div>
+        <div class="screen">
+          <div class="sbar" style="background:#1565C0;"><span>9:41</span><span>●●● 100%</span></div>
+          <div class="wah" style="background:#1565C0;">
+            <div class="wah-back">‹</div>
+            <div class="wah-av" style="background:#1976D2;"><svg><use href="#ic-hosp"/></svg></div>
+            <div class="wah-info"><div class="wah-name">Alaya — Reembolsos</div><div class="wah-st">Módulo activo</div></div>
+            <div class="wah-icons"><svg><use href="#ic-more"/></svg></div>
+          </div>
+          <div class="chat">
+            <div class="stag"><span>Todos los documentos recibidos</span></div>
+            <div class="bm">
+              <div style="margin-bottom:4px;">
+                <div class="drow"><div class="dok"><svg><use href="#ic-check"/></svg></div><span class="dtxt">Factura</span></div>
+                <div class="drow"><div class="dok"><svg><use href="#ic-check"/></svg></div><span class="dtxt">Comprobante</span></div>
+                <div class="drow"><div class="dok"><svg><use href="#ic-check"/></svg></div><span class="dtxt">Receta médica</span></div>
+                <div class="drow"><div class="dok"><svg><use href="#ic-check"/></svg></div><span class="dtxt">Diagnóstico</span></div>
+              </div>
+              <div class="mtime">10:18 AM</div>
+            </div>
+            <div class="bm" style="background:#E8F5E9;max-width:190px;">
+              <div class="mt bold green">Solicitud de reembolso enviada</div>
+              <div class="folio">
+                <div class="folio-l">Folio de reembolso</div>
+                <div class="folio-n">#REIMB-2024-0482</div>
+              </div>
+              <div class="mt muted" style="margin-top:3px;">Resolución en 3–5 días hábiles. Recibirás un mensaje con el resultado.</div>
+              <div class="badge bwait">En revisión</div>
+              <div class="mtime">10:18 AM</div>
+            </div>
+            <div class="bl">
+              <div class="bi">Consultar estatus de mi folio</div>
+              <div class="bi gray">Volver al menú</div>
+            </div>
+          </div>
+          <div class="ibar">
+            <div class="iatt"><svg><use href="#ic-emoji"/></svg></div>
+            <div class="ifield">Mensaje</div>
+            <div class="iatt"><svg><use href="#ic-attach"/></svg></div>
+            <div class="imic"><svg><use href="#ic-mic"/></svg></div>
+          </div>
+        </div>
+        <div class="home-ind"><div class="home-bar"></div></div>
+      </div>
+      <div class="frame-name">m1c_folio_reembolso.fig</div>
+    </div>
+
+    <div class="arrow-right">→</div>
+
+    <!-- M1-D: ERROR DOCUMENTO -->
+    <div class="frame-col">
+      <div class="frame-tag" style="background:rgba(183,28,28,0.2);color:#EF9A9A;">M1-D · Error doc</div>
+      <div class="phone">
+        <div class="notch-bar"><div class="notch"></div></div>
+        <div class="screen">
+          <div class="sbar" style="background:#1565C0;"><span>9:41</span><span>●●● 100%</span></div>
+          <div class="wah" style="background:#1565C0;">
+            <div class="wah-back">‹</div>
+            <div class="wah-av" style="background:#1976D2;"><svg><use href="#ic-hosp"/></svg></div>
+            <div class="wah-info"><div class="wah-name">Alaya — Reembolsos</div><div class="wah-st">Módulo activo</div></div>
+            <div class="wah-icons"><svg><use href="#ic-more"/></svg></div>
+          </div>
+          <div class="chat">
+            <div class="upload-box" style="background:#FFEBEE;"><svg width="14" height="14" style="color:#C62828;"><use href="#ic-doc"/></svg><div><div class="upload-txt" style="color:#B71C1C;font-weight:600;">receta.jpg</div><div class="upload-txt" style="font-size:8px;color:#888;">Imagen borrosa</div></div></div>
+            <div class="utag"><span>Documento no válido</span></div>
+            <div class="bm">
+              <div class="mt red bold">El documento no es legible.</div>
+              <div class="mt" style="margin-top:3px;">La foto de la receta está borrosa o cortada. Necesito que:</div>
+              <div style="margin-top:4px;">
+                <div class="drow"><div class="derr"><svg><use href="#ic-x"/></svg></div><span class="dtxt err">Texto no legible</span></div>
+                <div class="drow"><div class="derr"><svg><use href="#ic-x"/></svg></div><span class="dtxt err">Imagen cortada</span></div>
+              </div>
+              <div class="mt muted" style="margin-top:4px;">Toma la foto en un lugar con buena luz y asegúrate de que se vea todo el documento.</div>
+              <div class="mtime">10:14 AM</div>
+            </div>
+            <div class="bl">
+              <div class="bi">Reenviar documento</div>
+              <div class="bi gray">Necesito ayuda para escanearlo</div>
+            </div>
+          </div>
+          <div class="ibar">
+            <div class="iatt"><svg><use href="#ic-emoji"/></svg></div>
+            <div class="ifield">Adjuntar documento...</div>
+            <div class="iatt"><svg><use href="#ic-attach"/></svg></div>
+            <div class="isend"><svg><use href="#ic-send"/></svg></div>
+          </div>
+        </div>
+        <div class="home-ind"><div class="home-bar"></div></div>
+      </div>
+      <div class="frame-name">m1d_error_documento.fig</div>
+    </div>
+
+    <div class="arrow-right">→</div>
+
+    <!-- M1-E: FALTA DOCUMENTO -->
+    <div class="frame-col">
+      <div class="frame-tag" style="background:rgba(230,81,0,0.2);color:#FFCC80;">M1-E · Doc faltante</div>
+      <div class="phone">
+        <div class="notch-bar"><div class="notch"></div></div>
+        <div class="screen">
+          <div class="sbar" style="background:#1565C0;"><span>9:41</span><span>●●● 100%</span></div>
+          <div class="wah" style="background:#1565C0;">
+            <div class="wah-back">‹</div>
+            <div class="wah-av" style="background:#1976D2;"><svg><use href="#ic-hosp"/></svg></div>
+            <div class="wah-info"><div class="wah-name">Alaya — Reembolsos</div><div class="wah-st">Módulo activo</div></div>
+            <div class="wah-icons"><svg><use href="#ic-more"/></svg></div>
+          </div>
+          <div class="chat">
+            <div class="um"><div class="mt">Me falta alguno</div><div class="mtime">10:10 AM <span class="tick">✓✓</span></div></div>
+            <div class="wtag"><span>Puedes continuar con los que tienes</span></div>
+            <div class="bm">
+              <div class="mt">No te preocupes. ¿Cuál te falta?</div>
+              <div class="mtime">10:11 AM</div>
+            </div>
+            <div class="bl">
+              <div class="bi">Me falta la factura</div>
+              <div class="bi">Me falta la receta</div>
+              <div class="bi">Me falta el diagnóstico</div>
+              <div class="bi">Me faltan varios</div>
+            </div>
+            <div class="um"><div class="mt">Me falta la receta</div><div class="mtime">10:12 AM <span class="tick">✓✓</span></div></div>
+            <div class="bm">
+              <div class="mt">Puedes pedirle al médico que te la reenvíe por correo o WhatsApp. También puedes:</div>
+              <div class="bl" style="max-width:170px;margin-top:4px;">
+                <div class="bi" style="font-size:9px;">Guardar avance y continuar después</div>
+                <div class="bi" style="font-size:9px;">Enviar los otros docs ahora</div>
+              </div>
+              <div class="mtime">10:12 AM</div>
+            </div>
+          </div>
+          <div class="ibar">
+            <div class="iatt"><svg><use href="#ic-emoji"/></svg></div>
+            <div class="ifield">Mensaje</div>
+            <div class="iatt"><svg><use href="#ic-attach"/></svg></div>
+            <div class="imic"><svg><use href="#ic-mic"/></svg></div>
+          </div>
+        </div>
+        <div class="home-ind"><div class="home-bar"></div></div>
+      </div>
+      <div class="frame-name">m1e_documento_faltante.fig</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- M3: COBERTURA Y FAQ -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-badge" style="background:rgba(69,39,160,0.3);color:#CE93D8;">M3</div>
+    <div class="section-title">Dudas de cobertura y preguntas frecuentes</div>
+    <div class="section-desc">4 pantallas — FAQ + respuesta IA + escalación a asesor</div>
+  </div>
+  <div class="frames-row">
+
+    <!-- M3-A: CATEGORÍAS -->
+    <div class="frame-col">
+      <div class="frame-tag" style="background:rgba(69,39,160,0.2);color:#CE93D8;">M3-A · Categorías</div>
+      <div class="phone">
+        <div class="notch-bar"><div class="notch"></div></div>
+        <div class="screen">
+          <div class="sbar" style="background:#4527A0;"><span>9:41</span><span>●●● 100%</span></div>
+          <div class="wah" style="background:#4527A0;">
+            <div class="wah-back">‹</div>
+            <div class="wah-av" style="background:#512DA8;"><svg><use href="#ic-info"/></svg></div>
+            <div class="wah-info"><div class="wah-name">Alaya — Cobertura</div><div class="wah-st">Módulo activo</div></div>
+            <div class="wah-icons"><svg><use href="#ic-more"/></svg></div>
+          </div>
+          <div class="chat">
+            <div class="um"><div class="mt">Dudas de cobertura</div><div class="mtime">10:20 AM <span class="tick">✓✓</span></div></div>
+            <div class="bm"><div class="mt">¿Sobre qué necesitas información?</div><div class="mtime">10:20 AM</div></div>
+            <div class="bl">
+              <div class="bi">¿Qué cubre mi póliza?</div>
+              <div class="bi">Tope de cobertura anual</div>
+              <div class="bi">Cobertura dental y visión</div>
+              <div class="bi">Maternidad y obstetricia</div>
+              <div class="bi">Urgencias y accidentes</div>
+              <div class="bi gray">Escribir mi pregunta</div>
+            </div>
+          </div>
+          <div class="ibar">
+            <div class="iatt"><svg><use href="#ic-emoji"/></svg></div>
+            <div class="ifield">Escribe tu pregunta...</div>
+            <div class="iatt"><svg><use href="#ic-attach"/></svg></div>
+            <div class="imic"><svg><use href="#ic-mic"/></svg></div>
+          </div>
+        </div>
+        <div class="home-ind"><div class="home-bar"></div></div>
+      </div>
+      <div class="frame-name">m3a_categorias_faq.fig</div>
+    </div>
+
+    <div class="arrow-right">→</div>
+
+    <!-- M3-B: RESPUESTA COBERTURA -->
+    <div class="frame-col">
+      <div class="frame-tag" style="background:rgba(69,39,160,0.2);color:#CE93D8;">M3-B · Respuesta</div>
+      <div class="phone">
+        <div class="notch-bar"><div class="notch"></div></div>
+        <div class="screen">
+          <div class="sbar" style="background:#4527A0;"><span>9:41</span><span>●●● 100%</span></div>
+          <div class="wah" style="background:#4527A0;">
+            <div class="wah-back">‹</div>
+            <div class="wah-av" style="background:#512DA8;"><svg><use href="#ic-info"/></svg></div>
+            <div class="wah-info"><div class="wah-name">Alaya — Cobertura</div><div class="wah-st">Módulo activo</div></div>
+            <div class="wah-icons"><svg><use href="#ic-more"/></svg></div>
+          </div>
+          <div class="chat">
+            <div class="um"><div class="mt">¿Me cubre una consulta con especialista?</div><div class="mtime">10:21 AM <span class="tick">✓✓</span></div></div>
+            <div class="bm">
+              <div class="mt bold green">Sí, estás cubierto.</div>
+              <div class="covbox">
+                <div class="covpct">100%</div>
+                <div class="covlbl">En hospitales de red</div>
+              </div>
+              <div class="mt muted" style="margin-top:4px;">Fuera de red: coaseguro 20%. Algunos especialistas requieren referencia de médico general.</div>
+              <div class="mtime">10:21 AM</div>
+            </div>
+            <div class="bm"><div class="mt">¿Resolvió tu duda?</div><div class="mtime">10:21 AM</div></div>
+            <div class="bl">
+              <div class="bi green">Sí, gracias</div>
+              <div class="bi">Tengo otra pregunta</div>
+              <div class="bi gray">Hablar con un asesor</div>
+            </div>
+          </div>
+          <div class="ibar">
+            <div class="iatt"><svg><use href="#ic-emoji"/></svg></div>
+            <div class="ifield">Escribe tu pregunta...</div>
+            <div class="iatt"><svg><use href="#ic-attach"/></svg></div>
+            <div class="imic"><svg><use href="#ic-mic"/></svg></div>
+          </div>
+        </div>
+        <div class="home-ind"><div class="home-bar"></div></div>
+      </div>
+      <div class="frame-name">m3b_respuesta_cobertura.fig</div>
+    </div>
+
+    <div class="arrow-right">→</div>
+
+    <!-- M3-C: PREGUNTA LIBRE -->
+    <div class="frame-col">
+      <div class="frame-tag" style="background:rgba(69,39,160,0.2);color:#CE93D8;">M3-C · Pregunta libre</div>
+      <div class="phone">
+        <div class="notch-bar"><div class="notch"></div></div>
+        <div class="screen">
+          <div class="sbar" style="background:#4527A0;"><span>9:41</span><span>●●● 100%</span></div>
+          <div class="wah" style="background:#4527A0;">
+            <div class="wah-back">‹</div>
+            <div class="wah-av" style="background:#512DA8;"><svg><use href="#ic-info"/></svg></div>
+            <div class="wah-info"><div class="wah-name">Alaya — Cobertura</div><div class="wah-st">Módulo activo</div></div>
+            <div class="wah-icons"><svg><use href="#ic-more"/></svg></div>
+          </div>
+          <div class="chat">
+            <div class="um"><div class="mt">¿Me cubre una limpieza dental?</div><div class="mtime">10:25 AM <span class="tick">✓✓</span></div></div>
+            <div class="bm" style="background:#fff;">
+              <div class="typing"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div>
+            </div>
+            <div class="bm">
+              <div class="mt bold" style="color:#E65100;">Cobertura dental limitada.</div>
+              <div class="mt" style="margin-top:3px;">Tu póliza cubre tratamientos dentales de <span class="bold">urgencia</span> (extracciones, traumatismos). Limpiezas de rutina <span class="bold red">no están incluidas</span>.</div>
+              <div class="badge berr" style="margin-top:4px;">Sin cobertura — preventivo</div>
+              <div class="mtime">10:25 AM</div>
+            </div>
+            <div class="bm"><div class="mt">¿Necesitas información sobre otro beneficio?</div><div class="mtime">10:25 AM</div></div>
+            <div class="bl">
+              <div class="bi">Sí, otra pregunta</div>
+              <div class="bi gray">Hablar con un asesor</div>
+              <div class="bi green">Ir al menú principal</div>
+            </div>
+          </div>
+          <div class="ibar">
+            <div class="iatt"><svg><use href="#ic-emoji"/></svg></div>
+            <div class="ifield">Escribe tu pregunta...</div>
+            <div class="iatt"><svg><use href="#ic-attach"/></svg></div>
+            <div class="imic"><svg><use href="#ic-mic"/></svg></div>
+          </div>
+        </div>
+        <div class="home-ind"><div class="home-bar"></div></div>
+      </div>
+      <div class="frame-name">m3c_pregunta_libre_nlp.fig</div>
+    </div>
+
+    <div class="arrow-right">→</div>
+
+    <!-- M3-D: ESCALACIÓN ASESOR -->
+    <div class="frame-col">
+      <div class="frame-tag" style="background:rgba(244,143,177,0.2);color:#F48FB1;">M3-D · Asesor humano</div>
+      <div class="phone">
+        <div class="notch-bar"><div class="notch"></div></div>
+        <div class="screen">
+          <div class="sbar" style="background:#4527A0;"><span>9:41</span><span>●●● 100%</span></div>
+          <div class="wah" style="background:#4527A0;">
+            <div class="wah-back">‹</div>
+            <div class="wah-av" style="background:#512DA8;"><svg><use href="#ic-info"/></svg></div>
+            <div class="wah-info"><div class="wah-name">Alaya — Cobertura</div><div class="wah-st">Módulo activo</div></div>
+            <div class="wah-icons"><svg><use href="#ic-more"/></svg></div>
+          </div>
+          <div class="chat">
+            <div class="um"><div class="mt">Hablar con un asesor</div><div class="mtime">10:28 AM <span class="tick">✓✓</span></div></div>
+            <div class="bm"><div class="mt">Entendido. ¿Cuál es el mejor horario para que te contacte un asesor?</div><div class="mtime">10:28 AM</div></div>
+            <div class="bl">
+              <div class="bi">Ahora mismo (si hay disponible)</div>
+              <div class="bi">Mañana por la mañana</div>
+              <div class="bi">Esta tarde (3–6 PM)</div>
+              <div class="bi gray">Me da igual, cuando puedan</div>
+            </div>
+            <div class="um"><div class="mt">Ahora mismo</div><div class="mtime">10:28 AM <span class="tick">✓✓</span></div></div>
+            <div class="human-box">
+              <div class="mt bold" style="color:#4A148C;">Conectando con asesor...</div>
+              <div class="mt muted" style="margin-top:3px;">Tiempo de espera estimado: <span style="color:#6A1B9A;font-weight:600;">~5 min</span></div>
+              <div class="badge binfo" style="margin-top:4px;">En cola · Posición #2</div>
+            </div>
+            <div class="bm"><div class="mt muted">Mientras esperas, ¿hay algo más que pueda ayudarte?</div><div class="mtime">10:28 AM</div></div>
+          </div>
+          <div class="ibar">
+            <div class="iatt"><svg><use href="#ic-emoji"/></svg></div>
+            <div class="ifield">Mensaje</div>
+            <div class="iatt"><svg><use href="#ic-attach"/></svg></div>
+            <div class="imic"><svg><use href="#ic-mic"/></svg></div>
+          </div>
+        </div>
+        <div class="home-ind"><div class="home-bar"></div></div>
+      </div>
+      <div class="frame-name">m3d_escalacion_asesor.fig</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- M4: DIRECTORIO DE HOSPITALES -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-badge" style="background:rgba(46,125,50,0.3);color:#A5D6A7;">M4</div>
+    <div class="section-title">Directorio de hospitales de red</div>
+    <div class="section-desc">3 pantallas — búsqueda geolocalizada + detalle + sin señal</div>
+  </div>
+  <div class="frames-row">
+
+    <!-- M4-A: BÚSQUEDA -->
+    <div class="frame-col">
+      <div class="frame-tag" style="background:rgba(46,125,50,0.2);color:#A5D6A7;">M4-A · Búsqueda</div>
+      <div class="phone">
+        <div class="notch-bar"><div class="notch"></div></div>
+        <div class="screen">
+          <div class="sbar" style="background:#2E7D32;"><span>9:41</span><span>●●● 100%</span></div>
+          <div class="wah" style="background:#2E7D32;">
+            <div class="wah-back">‹</div>
+            <div class="wah-av" style="background:#388E3C;"><svg><use href="#ic-map"/></svg></div>
+            <div class="wah-info"><div class="wah-name">Alaya — Directorio</div><div class="wah-st">Módulo activo</div></div>
+            <div class="wah-icons"><svg><use href="#ic-more"/></svg></div>
+          </div>
+          <div class="chat">
+            <div class="um"><div class="mt">Directorio hospitales</div><div class="mtime">10:30 AM <span class="tick">✓✓</span></div></div>
+            <div class="bm"><div class="mt">Te muestro los hospitales de red. ¿Puedo acceder a tu ubicación para mostrarte los más cercanos?</div><div class="mtime">10:30 AM</div></div>
+            <div class="bl">
+              <div class="bi green">Compartir mi ubicación</div>
+              <div class="bi">Buscar por nombre de hospital</div>
+              <div class="bi gray">Buscar por colonia o municipio</div>
+            </div>
+            <div class="um"><div class="mt">Compartir mi ubicación</div><div class="mtime">10:31 AM <span class="tick">✓✓</span></div></div>
+            <div class="bm" style="background:#E8F5E9;max-width:190px;">
+              <div class="mapph"><svg viewBox="0 0 18 18" fill="none"><path d="M3 14l4-8 4 4 3-5" stroke="#3949AB" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="5" r="2" fill="#E53935"/><circle cx="6" cy="10" r="1.5" fill="#2E7D32"/></svg><span>Red hospitalaria cercana</span></div>
+              <div class="hcard">
+                <div class="hrow"><span class="hname">Hospital San Javier</span><span class="hdist">1.2 km</span></div>
+                <div class="haddr">Av. Pablo Neruda 3000</div>
+                <div style="display:flex;gap:3px;margin-top:2px;"><span class="badge bok" style="font-size:7px;padding:1px 5px;">Urgencias 24h</span><span class="badge binfo" style="font-size:7px;padding:1px 5px;">Red Plus</span></div>
+              </div>
+              <div class="hcard">
+                <div class="hrow"><span class="hname">Puerta de Hierro Sur</span><span class="hdist">2.8 km</span></div>
+                <div class="haddr">Av. Empresarios 150</div>
+              </div>
+              <div class="hcard">
+                <div class="hrow"><span class="hname">Hospital del Carmen</span><span class="hdist">3.5 km</span></div>
+                <div class="haddr">Av. Juárez 520</div>
+              </div>
+              <div class="mtime">10:31 AM</div>
+            </div>
+          </div>
+          <div class="ibar">
+            <div class="iatt"><svg><use href="#ic-emoji"/></svg></div>
+            <div class="ifield">Buscar hospital...</div>
+            <div class="iatt"><svg><use href="#ic-attach"/></svg></div>
+            <div class="imic"><svg><use href="#ic-mic"/></svg></div>
+          </div>
+        </div>
+        <div class="home-ind"><div class="home-bar"></div></div>
+      </div>
+      <div class="frame-name">m4a_busqueda_hospitales.fig</div>
+    </div>
+
+    <div class="arrow-right">→</div>
+
+    <!-- M4-B: DETALLE HOSPITAL -->
+    <div class="frame-col">
+      <div class="frame-tag" style="background:rgba(46,125,50,0.2);color:#A5D6A7;">M4-B · Detalle hospital</div>
+      <div class="phone">
+        <div class="notch-bar"><div class="notch"></div></div>
+        <div class="screen">
+          <div class="sbar" style="background:#2E7D32;"><span>9:41</span><span>●●● 100%</span></div>
+          <div class="wah" style="background:#2E7D32;">
+            <div class="wah-back">‹</div>
+            <div class="wah-av" style="background:#388E3C;"><svg><use href="#ic-map"/></svg></div>
+            <div class="wah-info"><div class="wah-name">Alaya — Directorio</div><div class="wah-st">Módulo activo</div></div>
+            <div class="wah-icons"><svg><use href="#ic-more"/></svg></div>
+          </div>
+          <div class="chat">
+            <div class="um"><div class="mt">Hospital San Javier</div><div class="mtime">10:32 AM <span class="tick">✓✓</span></div></div>
+            <div class="bm" style="background:#E8F5E9;max-width:190px;">
+              <div class="mt bold green">Hospital San Javier</div>
+              <div class="divider"></div>
+              <div class="drow"><div class="dok"><svg><use href="#ic-check"/></svg></div><span class="dtxt">Red Plus · Cobertura 100%</span></div>
+              <div class="drow"><div class="dok"><svg><use href="#ic-check"/></svg></div><span class="dtxt">Urgencias 24 horas</span></div>
+              <div class="drow"><div class="dok"><svg><use href="#ic-check"/></svg></div><span class="dtxt">Hospitalización</span></div>
+              <div class="drow"><div class="dok"><svg><use href="#ic-check"/></svg></div><span class="dtxt">Cirugía programada</span></div>
+              <div class="divider"></div>
+              <div class="mt muted">📍 Av. Pablo Neruda 3000, Zapopan</div>
+              <div class="mt muted">📞 33 3669 0200</div>
+              <div class="mtime">10:32 AM</div>
+            </div>
+            <div class="bl">
+              <div class="bi">Abrir en Google Maps</div>
+              <div class="bi">Llamar al hospital</div>
+              <div class="bi gray">Ver más hospitales</div>
+            </div>
+          </div>
+          <div class="ibar">
+            <div class="iatt"><svg><use href="#ic-emoji"/></svg></div>
+            <div class="ifield">Mensaje</div>
+            <div class="iatt"><svg><use href="#ic-attach"/></svg></div>
+            <div class="imic"><svg><use href="#ic-mic"/></svg></div>
+          </div>
+        </div>
+        <div class="home-ind"><div class="home-bar"></div></div>
+      </div>
+      <div class="frame-name">m4b_detalle_hospital.fig</div>
+    </div>
+
+    <div class="arrow-right">→</div>
+
+    <!-- M4-C: ERROR UBICACIÓN -->
+    <div class="frame-col">
+      <div class="frame-tag" style="background:rgba(183,28,28,0.2);color:#EF9A9A;">M4-C · Sin ubicación</div>
+      <div class="phone">
+        <div class="notch-bar"><div class="notch"></div></div>
+        <div class="screen">
+          <div class="sbar" style="background:#2E7D32;"><span>9:41</span><span>●●● 100%</span></div>
+          <div class="wah" style="background:#2E7D32;">
+            <div class="wah-back">‹</div>
+            <div class="wah-av" style="background:#388E3C;"><svg><use href="#ic-map"/></svg></div>
+            <div class="wah-info"><div class="wah-name">Alaya — Directorio</div><div class="wah-st">Módulo activo</div></div>
+            <div class="wah-icons"><svg><use href="#ic-more"/></svg></div>
+          </div>
+          <div class="chat">
+            <div class="utag"><span>No se pudo obtener ubicación</span></div>
+            <div class="bm">
+              <div class="mt red bold">No pudimos acceder a tu ubicación.</div>
+              <div class="mt muted" style="margin-top:3px;">Puede ser que hayas denegado el permiso o que no tengas señal. No hay problema, dime:</div>
+              <div class="mtime">10:31 AM</div>
+            </div>
+            <div class="bl">
+              <div class="bi">Escribir mi colonia o municipio</div>
+              <div class="bi">Buscar hospital por nombre</div>
+              <div class="bi gray">Ver todos los hospitales de red</div>
+            </div>
+            <div class="um"><div class="mt">Zapopan, Jalisco</div><div class="mtime">10:32 AM <span class="tick">✓✓</span></div></div>
+            <div class="bm" style="background:#E8F5E9;max-width:190px;">
+              <div class="mt bold green">Hospitales en Zapopan:</div>
+              <div class="hcard">
+                <div class="hrow"><span class="hname">Hospital San Javier</span><span class="badge bok" style="font-size:7px;">Red Plus</span></div>
+                <div class="haddr">Av. Pablo Neruda 3000</div>
+              </div>
+              <div class="hcard">
+                <div class="hrow"><span class="hname">Puerta de Hierro</span><span class="badge binfo" style="font-size:7px;">Red</span></div>
+                <div class="haddr">Av. Empresarios 150</div>
+              </div>
+              <div class="mtime">10:32 AM</div>
+            </div>
+          </div>
+          <div class="ibar">
+            <div class="iatt"><svg><use href="#ic-emoji"/></svg></div>
+            <div class="ifield">Buscar hospital...</div>
+            <div class="iatt"><svg><use href="#ic-attach"/></svg></div>
+            <div class="imic"><svg><use href="#ic-mic"/></svg></div>
+          </div>
+        </div>
+        <div class="home-ind"><div class="home-bar"></div></div>
+      </div>
+      <div class="frame-name">m4c_sin_ubicacion.fig</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- M5: PROGRAMACIÓN DE CIRUGÍA -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-badge" style="background:rgba(0,105,92,0.3);color:#80CBC4;">M5</div>
+    <div class="section-title">Programación de cirugía</div>
+    <div class="section-desc">4 pantallas — verificación red + docs + autorización + seguimiento</div>
+  </div>
+  <div class="frames-row">
+
+    <!-- M5-A: VERIFICACIÓN RED -->
+    <div class="frame-col">
+      <div class="frame-tag" style="background:rgba(0,105,92,0.2);color:#80CBC4;">M5-A · Verificar red</div>
+      <div class="phone">
+        <div class="notch-bar"><div class="notch"></div></div>
+        <div class="screen">
+          <div class="sbar" style="background:#00695C;"><span>9:41</span><span>●●● 100%</span></div>
+          <div class="wah" style="background:#00695C;">
+            <div class="wah-back">‹</div>
+            <div class="wah-av" style="background:#00796B;"><svg><use href="#ic-clock"/></svg></div>
+            <div class="wah-info"><div class="wah-name">Alaya — Cirugía</div><div class="wah-st">Módulo activo</div></div>
+            <div class="wah-icons"><svg><use href="#ic-more"/></svg></div>
+          </div>
+          <div class="chat">
+            <div class="um"><div class="mt">Programar cirugía</div><div class="mtime">11:00 AM <span class="tick">✓✓</span></div></div>
+            <div class="bm"><div class="mt">Para autorizar una cirugía, primero necesito verificar si tu médico y hospital son de red Alaya. ¿Ya lo sabes?</div><div class="mtime">11:00 AM</div></div>
+            <div class="bl">
+              <div class="bi green">Sí, son de red</div>
+              <div class="bi">Ayúdame a verificarlo</div>
+              <div class="bi gray">No son de red</div>
+            </div>
+            <div class="um"><div class="mt">Ayúdame a verificarlo</div><div class="mtime">11:01 AM <span class="tick">✓✓</span></div></div>
+            <div class="bm"><div class="mt">Escribe el nombre del hospital o del médico y te confirmo al instante:</div><div class="mtime">11:01 AM</div></div>
+            <div class="um"><div class="mt">Hospital del Carmen</div><div class="mtime">11:02 AM <span class="tick">✓✓</span></div></div>
+            <div class="bm" style="background:#E8F5E9;">
+              <div class="mt bold green">✓ Hospital del Carmen — Sí es de red</div>
+              <div class="mt muted" style="margin-top:2px;">Av. Juárez 520 · Categoría Red Plus</div>
+              <div class="mtime">11:02 AM</div>
+            </div>
+          </div>
+          <div class="ibar">
+            <div class="iatt"><svg><use href="#ic-emoji"/></svg></div>
+            <div class="ifield">Nombre de hospital o médico...</div>
+            <div class="iatt"><svg><use href="#ic-attach"/></svg></div>
+            <div class="imic"><svg><use href="#ic-mic"/></svg></div>
+          </div>
+        </div>
+        <div class="home-ind"><div class="home-bar"></div></div>
+      </div>
+      <div class="frame-name">m5a_verificar_red.fig</div>
+    </div>
+
+    <div class="arrow-right">→</div>
+
+    <!-- M5-B: CHECKLIST DOCS -->
+    <div class="frame-col">
+      <div class="frame-tag" style="background:rgba(0,105,92,0.2);color:#80CBC4;">M5-B · Documentos</div>
+      <div class="phone">
+        <div class="notch-bar"><div class="notch"></div></div>
+        <div class="screen">
+          <div class="sbar" style="background:#00695C;"><span>9:41</span><span>●●● 100%</span></div>
+          <div class="wah" style="background:#00695C;">
+            <div class="wah-back">‹</div>
+            <div class="wah-av" style="background:#00796B;"><svg><use href="#ic-clock"/></svg></div>
+            <div class="wah-info"><div class="wah-name">Alaya — Cirugía</div><div class="wah-st">Módulo activo</div></div>
+            <div class="wah-icons"><svg><use href="#ic-more"/></svg></div>
+          </div>
+          <div class="chat">
+            <div class="bm">
+              <div class="mt bold" style="margin-bottom:4px;">Para autorizar la cirugía necesito estos documentos:</div>
+              <div class="drow"><div class="dmiss"></div><span class="dtxt miss">Orden médica firmada</span></div>
+              <div class="drow"><div class="dmiss"></div><span class="dtxt miss">Estudios y diagnóstico</span></div>
+              <div class="drow"><div class="dmiss"></div><span class="dtxt miss">Presupuesto del hospital</span></div>
+              <div class="drow"><div class="dmiss"></div><span class="dtxt miss">Identificación oficial</span></div>
+              <div class="badge bwait" style="margin-top:4px;">Pendiente de documentos</div>
+              <div class="mtime">11:02 AM</div>
+            </div>
+            <div class="wtag"><span>Puedes enviarlos uno a uno o en un solo PDF</span></div>
+            <div class="bm"><div class="mt">¿Tienes todos los documentos listos?</div><div class="mtime">11:03 AM</div></div>
+            <div class="bl">
+              <div class="bi green">Sí, los tengo — empezar</div>
+              <div class="bi">Tengo dudas sobre algún doc</div>
+              <div class="bi gray">Guardar y continuar después</div>
+            </div>
+          </div>
+          <div class="ibar">
+            <div class="iatt"><svg><use href="#ic-emoji"/></svg></div>
+            <div class="ifield">Adjuntar documentos...</div>
+            <div class="iatt"><svg><use href="#ic-attach"/></svg></div>
+            <div class="isend"><svg><use href="#ic-send"/></svg></div>
+          </div>
+        </div>
+        <div class="home-ind"><div class="home-bar"></div></div>
+      </div>
+      <div class="frame-name">m5b_documentos_cirugia.fig</div>
+    </div>
+
+    <div class="arrow-right">→</div>
+
+    <!-- M5-C: AUTORIZACIÓN ENVIADA -->
+    <div class="frame-col">
+      <div class="frame-tag" style="background:rgba(0,105,92,0.2);color:#80CBC4;">M5-C · Autorización</div>
+      <div class="phone">
+        <div class="notch-bar"><div class="notch"></div></div>
+        <div class="screen">
+          <div class="sbar" style="background:#00695C;"><span>9:41</span><span>●●● 100%</span></div>
+          <div class="wah" style="background:#00695C;">
+            <div class="wah-back">‹</div>
+            <div class="wah-av" style="background:#00796B;"><svg><use href="#ic-clock"/></svg></div>
+            <div class="wah-info"><div class="wah-name">Alaya — Cirugía</div><div class="wah-st">Módulo activo</div></div>
+            <div class="wah-icons"><svg><use href="#ic-more"/></svg></div>
+          </div>
+          <div class="chat">
+            <div class="stag"><span>Todos los documentos recibidos</span></div>
+            <div class="bm">
+              <div style="margin-bottom:4px;">
+                <div class="drow"><div class="dok"><svg><use href="#ic-check"/></svg></div><span class="dtxt">Orden médica</span></div>
+                <div class="drow"><div class="dok"><svg><use href="#ic-check"/></svg></div><span class="dtxt">Estudios y diagnóstico</span></div>
+                <div class="drow"><div class="dok"><svg><use href="#ic-check"/></svg></div><span class="dtxt">Presupuesto hospital</span></div>
+                <div class="drow"><div class="dok"><svg><use href="#ic-check"/></svg></div><span class="dtxt">Identificación</span></div>
+              </div>
+              <div class="mtime">11:20 AM</div>
+            </div>
+            <div class="bm" style="background:#E8F5E9;max-width:190px;">
+              <div class="mt bold green">Solicitud de autorización enviada</div>
+              <div class="folio">
+                <div class="folio-l">Folio de cirugía</div>
+                <div class="folio-n">#CIR-2024-0091</div>
+              </div>
+              <div class="mt muted" style="margin-top:3px;">La aseguradora revisará en 24–48 hrs. Recibirás la respuesta aquí mismo.</div>
+              <div class="badge bwait">En revisión por aseguradora</div>
+              <div class="mtime">11:20 AM</div>
+            </div>
+            <div class="bl">
+              <div class="bi">Consultar estatus</div>
+              <div class="bi gray">Volver al menú</div>
+            </div>
+          </div>
+          <div class="ibar">
+            <div class="iatt"><svg><use href="#ic-emoji"/></svg></div>
+            <div class="ifield">Mensaje</div>
+            <div class="iatt"><svg><use href="#ic-attach"/></svg></div>
+            <div class="imic"><svg><use href="#ic-mic"/></svg></div>
+          </div>
+        </div>
+        <div class="home-ind"><div class="home-bar"></div></div>
+      </div>
+      <div class="frame-name">m5c_autorizacion_enviada.fig</div>
+    </div>
+
+    <div class="arrow-right">→</div>
+
+    <!-- M5-D: HOSPITAL FUERA DE RED -->
+    <div class="frame-col">
+      <div class="frame-tag" style="background:rgba(183,28,28,0.2);color:#EF9A9A;">M5-D · Fuera de red</div>
+      <div class="phone">
+        <div class="notch-bar"><div class="notch"></div></div>
+        <div class="screen">
+          <div class="sbar" style="background:#00695C;"><span>9:41</span><span>●●● 100%</span></div>
+          <div class="wah" style="background:#00695C;">
+            <div class="wah-back">‹</div>
+            <div class="wah-av" style="background:#00796B;"><svg><use href="#ic-clock"/></svg></div>
+            <div class="wah-info"><div class="wah-name">Alaya — Cirugía</div><div class="wah-st">Módulo activo</div></div>
+            <div class="wah-icons"><svg><use href="#ic-more"/></svg></div>
+          </div>
+          <div class="chat">
+            <div class="um"><div class="mt">No son de red</div><div class="mtime">11:05 AM <span class="tick">✓✓</span></div></div>
+            <div class="utag"><span>Hospital fuera de red</span></div>
+            <div class="bm">
+              <div class="mt red bold">Cobertura reducida fuera de red.</div>
+              <div class="mt" style="margin-top:3px;">Podrías tener que pagar un coaseguro de <span class="bold">20–40%</span> del costo total.</div>
+              <div class="mt muted" style="margin-top:3px;">Te recomiendo usar un hospital de red para tener cobertura completa.</div>
+              <div class="mtime">11:05 AM</div>
+            </div>
+            <div class="bl">
+              <div class="bi green">Ver hospitales de red cercanos</div>
+              <div class="bi">Aun así quiero seguir</div>
+              <div class="bi gray">Hablar con un asesor</div>
+            </div>
+          </div>
+          <div class="ibar">
+            <div class="iatt"><svg><use href="#ic-emoji"/></svg></div>
+            <div class="ifield">Mensaje</div>
+            <div class="iatt"><svg><use href="#ic-attach"/></svg></div>
+            <div class="imic"><svg><use href="#ic-mic"/></svg></div>
+          </div>
+        </div>
+        <div class="home-ind"><div class="home-bar"></div></div>
+      </div>
+      <div class="frame-name">m5d_hospital_fuera_red.fig</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PIE DE PÁGINA -->
+<div style="margin-top:48px;border-top:1px solid rgba(255,255,255,0.06);padding-top:24px;display:flex;justify-content:space-between;align-items:flex-start;">
+  <div>
+    <div style="font-size:12px;font-weight:600;color:#fff;margin-bottom:8px;">Paleta de colores</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+      <div style="display:flex;align-items:center;gap:5px;background:rgba(255,255,255,0.05);border-radius:5px;padding:4px 8px;"><div style="width:12px;height:12px;border-radius:3px;background:#075E54;"></div><span style="font-size:9px;color:rgba(255,255,255,0.5);font-family:monospace;">#075E54 WA Verde</span></div>
+      <div style="display:flex;align-items:center;gap:5px;background:rgba(255,255,255,0.05);border-radius:5px;padding:4px 8px;"><div style="width:12px;height:12px;border-radius:3px;background:#DCF8C6;"></div><span style="font-size:9px;color:rgba(255,255,255,0.5);font-family:monospace;">#DCF8C6 Burbuja usuario</span></div>
+      <div style="display:flex;align-items:center;gap:5px;background:rgba(255,255,255,0.05);border-radius:5px;padding:4px 8px;"><div style="width:12px;height:12px;border-radius:3px;background:#ECE5DD;"></div><span style="font-size:9px;color:rgba(255,255,255,0.5);font-family:monospace;">#ECE5DD Fondo chat</span></div>
+      <div style="display:flex;align-items:center;gap:5px;background:rgba(255,255,255,0.05);border-radius:5px;padding:4px 8px;"><div style="width:12px;height:12px;border-radius:3px;background:#B71C1C;"></div><span style="font-size:9px;color:rgba(255,255,255,0.5);font-family:monospace;">#B71C1C M2 Urgencias</span></div>
+      <div style="display:flex;align-items:center;gap:5px;background:rgba(255,255,255,0.05);border-radius:5px;padding:4px 8px;"><div style="width:12px;height:12px;border-radius:3px;background:#1565C0;"></div><span style="font-size:9px;color:rgba(255,255,255,0.5);font-family:monospace;">#1565C0 M1 Reembolsos</span></div>
+      <div style="display:flex;align-items:center;gap:5px;background:rgba(255,255,255,0.05);border-radius:5px;padding:4px 8px;"><div style="width:12px;height:12px;border-radius:3px;background:#4527A0;"></div><span style="font-size:9px;color:rgba(255,255,255,0.5);font-family:monospace;">#4527A0 M3 Cobertura</span></div>
+      <div style="display:flex;align-items:center;gap:5px;background:rgba(255,255,255,0.05);border-radius:5px;padding:4px 8px;"><div style="width:12px;height:12px;border-radius:3px;background:#2E7D32;"></div><span style="font-size:9px;color:rgba(255,255,255,0.5);font-family:monospace;">#2E7D32 M4 Directorio</span></div>
+      <div style="display:flex;align-items:center;gap:5px;background:rgba(255,255,255,0.05);border-radius:5px;padding:4px 8px;"><div style="width:12px;height:12px;border-radius:3px;background:#00695C;"></div><span style="font-size:9px;color:rgba(255,255,255,0.5);font-family:monospace;">#00695C M5 Cirugía</span></div>
+    </div>
+  </div>
+  <div style="text-align:right;font-size:10px;color:rgba(255,255,255,0.2);line-height:1.9;font-family:monospace;">
+    Total pantallas: 22<br>
+    M0: 2 · M2: 4 · M1: 5 · M3: 4 · M4: 3 · M5: 4<br>
+    ITESO · TTE Mercadotecnia Móvil · 2024
+  </div>
+</div>
+
+</body>
+</html>
